@@ -1,0 +1,197 @@
+class Nodo
+{
+    public int Valor;
+    public Nodo Izquierdo;
+    public Nodo Derecho;
+
+    public Nodo(int valor)
+    {
+        Valor = valor;
+        Izquierdo = null;
+        Derecho = null;
+    }
+}
+class ArbolBST
+{
+    public Nodo Raiz;
+
+    // Insertar
+    public Nodo Insertar(Nodo nodo, int valor)
+    {
+        if (nodo == null)
+            return new Nodo(valor);
+
+        if (valor < nodo.Valor)
+            nodo.Izquierdo = Insertar(nodo.Izquierdo, valor);
+        else if (valor > nodo.Valor)
+            nodo.Derecho = Insertar(nodo.Derecho, valor);
+
+        return nodo;
+    }
+
+    // Buscar
+    public bool Buscar(Nodo nodo, int valor)
+    {
+        if (nodo == null) return false;
+        if (nodo.Valor == valor) return true;
+
+        if (valor < nodo.Valor)
+            return Buscar(nodo.Izquierdo, valor);
+        else
+            return Buscar(nodo.Derecho, valor);
+    }
+
+    // Mínimo
+    public int Minimo(Nodo nodo)
+    {
+        while (nodo.Izquierdo != null)
+            nodo = nodo.Izquierdo;
+        return nodo.Valor;
+    }
+
+    // Máximo
+    public int Maximo(Nodo nodo)
+    {
+        while (nodo.Derecho != null)
+            nodo = nodo.Derecho;
+        return nodo.Valor;
+    }
+
+    // Altura
+    public int Altura(Nodo nodo)
+    {
+        if (nodo == null) return -1;
+
+        int izq = Altura(nodo.Izquierdo);
+        int der = Altura(nodo.Derecho);
+
+        return 1 + Math.Max(izq, der);
+    }
+
+    // Recorridos
+    public void Inorden(Nodo nodo)
+    {
+        if (nodo != null)
+        {
+            Inorden(nodo.Izquierdo);
+            Console.Write(nodo.Valor + " ");
+            Inorden(nodo.Derecho);
+        }
+    }
+
+    public void Preorden(Nodo nodo)
+    {
+        if (nodo != null)
+        {
+            Console.Write(nodo.Valor + " ");
+            Preorden(nodo.Izquierdo);
+            Preorden(nodo.Derecho);
+        }
+    }
+
+    public void Postorden(Nodo nodo)
+    {
+        if (nodo != null)
+        {
+            Postorden(nodo.Izquierdo);
+            Postorden(nodo.Derecho);
+            Console.Write(nodo.Valor + " ");
+        }
+    }
+
+    // Eliminar
+    public Nodo Eliminar(Nodo nodo, int valor)
+    {
+        if (nodo == null) return nodo;
+
+        if (valor < nodo.Valor)
+            nodo.Izquierdo = Eliminar(nodo.Izquierdo, valor);
+        else if (valor > nodo.Valor)
+            nodo.Derecho = Eliminar(nodo.Derecho, valor);
+        else
+        {
+            if (nodo.Izquierdo == null)
+                return nodo.Derecho;
+            else if (nodo.Derecho == null)
+                return nodo.Izquierdo;
+
+            nodo.Valor = Minimo(nodo.Derecho);
+            nodo.Derecho = Eliminar(nodo.Derecho, nodo.Valor);
+        }
+        return nodo;
+    }
+
+    // Limpiar
+    public void Limpiar()
+    {
+        Raiz = null;
+    }
+}
+class Program
+{
+    static void Main()
+    {
+        ArbolBST arbol = new ArbolBST();
+        int opcion, valor;
+
+        do
+        {
+            Console.WriteLine("\n--- MENU BST ---");
+            Console.WriteLine("1. Insertar");
+            Console.WriteLine("2. Buscar");
+            Console.WriteLine("3. Eliminar");
+            Console.WriteLine("4. Recorridos");
+            Console.WriteLine("5. Minimo y Maximo");
+            Console.WriteLine("6. Altura");
+            Console.WriteLine("7. Limpiar árbol");
+            Console.WriteLine("0. Salir");
+
+            opcion = int.Parse(Console.ReadLine());
+
+            switch (opcion)
+            {
+                case 1:
+                    Console.Write("Valor: ");
+                    valor = int.Parse(Console.ReadLine());
+                    arbol.Raiz = arbol.Insertar(arbol.Raiz, valor);
+                    break;
+
+                case 2:
+                    Console.Write("Buscar: ");
+                    valor = int.Parse(Console.ReadLine());
+                    Console.WriteLine(arbol.Buscar(arbol.Raiz, valor) ? "Existe" : "No existe");
+                    break;
+
+                case 3:
+                    Console.Write("Eliminar: ");
+                    valor = int.Parse(Console.ReadLine());
+                    arbol.Raiz = arbol.Eliminar(arbol.Raiz, valor);
+                    break;
+
+                case 4:
+                    Console.WriteLine("Inorden:");
+                    arbol.Inorden(arbol.Raiz);
+                    Console.WriteLine("\nPreorden:");
+                    arbol.Preorden(arbol.Raiz);
+                    Console.WriteLine("\nPostorden:");
+                    arbol.Postorden(arbol.Raiz);
+                    break;
+
+                case 5:
+                    Console.WriteLine("Min: " + arbol.Minimo(arbol.Raiz));
+                    Console.WriteLine("Max: " + arbol.Maximo(arbol.Raiz));
+                    break;
+
+                case 6:
+                    Console.WriteLine("Altura: " + arbol.Altura(arbol.Raiz));
+                    break;
+
+                case 7:
+                    arbol.Limpiar();
+                    Console.WriteLine("Árbol eliminado");
+                    break;
+            }
+
+        } while (opcion != 0);
+    }
+}
